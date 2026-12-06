@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+/* ---- Design tokens (Tailwind v4 @theme) ------------------------------- */
+@theme {
+  --color-bg: #070710;
+  --color-surface: #0e0e1a;
+  --color-surface-2: #14142400;
+  --color-border: #22223a;
+  --color-fg: #e8eaf2;
+  --color-muted: #9aa0b4;
+
+  --color-brand: #34d399; /* emerald-400 */
+  --color-brand-dim: #0f3a2e;
+  --color-accent: #38bdf8; /* sky-400 */
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Fira Code", Menlo,
+    Consolas, monospace;
+}
+
+/* ---- Base ------------------------------------------------------------- */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Subtle dotted grid + radial glow behind everything. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    radial-gradient(60rem 60rem at 70% -10%, rgba(52, 211, 153, 0.08), transparent 60%),
+    radial-gradient(50rem 50rem at 10% 10%, rgba(56, 189, 248, 0.06), transparent 55%),
+    radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 26px 26px;
+  pointer-events: none;
+}
+
+::selection {
+  background: rgba(52, 211, 153, 0.25);
+}
+
+/* Thin scrollbar that matches the theme. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+/* ---- Small reusable utilities ---------------------------------------- */
+@utility glass {
+  background: color-mix(in oklab, var(--color-surface) 85%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--color-border);
+}
+
+@utility text-gradient {
+  background: linear-gradient(100deg, var(--color-fg) 20%, var(--color-brand) 60%, var(--color-accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

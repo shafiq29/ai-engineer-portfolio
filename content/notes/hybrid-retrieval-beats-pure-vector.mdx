@@ -1,0 +1,31 @@
+---
+title: "Why hybrid retrieval beat pure vector search in my RAG benchmark"
+date: "2026-12-01"
+summary: "Pure vector RAG kept missing exact-match queries. Adding BM25 + RRF + a reranker lifted hit-rate@5 from 0.74 to 0.91."
+tags: ["rag", "retrieval", "evals"]
+---
+
+I kept seeing the same failure in my RAG eval set: queries with an exact token —
+a SKU, an error code, a person's name — returned semantically "close" chunks
+that didn't actually contain the answer.
+
+## The fix
+
+Run **sparse (BM25)** and **dense (vector)** retrieval in parallel, fuse with
+reciprocal rank fusion, then rerank the union with a cross-encoder:
+
+```python
+candidates = rrf(bm25.search(q, k=50), vectors.search(q, k=50))
+top = reranker.rerank(q, candidates)[:5]
+```
+
+## What changed
+
+- `hit_rate@5`: **0.74 → 0.91**
+- Faithfulness (Ragas): **0.78 → 0.93**
+- Tokens sent to the model: **-44%** — reranking means I send *fewer, better*
+  chunks instead of dumping top-k.
+
+The reranker is the unlock: fusion gets the right chunk into the candidate set,
+the cross-encoder floats it to the top. Next up: wiring the faithfulness judge
+into CI so an ungrounded answer fails the build.

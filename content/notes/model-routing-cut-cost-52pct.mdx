@@ -1,0 +1,33 @@
+---
+title: "Model routing + semantic caching cut my blended LLM cost 52%"
+date: "2026-11-24"
+summary: "Most production traffic is repetitive and low-complexity. A policy router plus a semantic cache in front of every provider paid for itself in a week."
+tags: ["llmops", "cost", "caching"]
+---
+
+Calling a frontier model for *every* request is how LLM bills get scary. When I
+actually looked at 30 days of traffic, two things stood out:
+
+1. A large share of requests were near-duplicates.
+2. Most of the rest were simple enough for a cheaper model.
+
+## The gateway
+
+Every call now goes through one gateway that does three things before touching a
+provider:
+
+- **Semantic cache** — embed the request, look up near-neighbours, serve on hit
+  (~90 ms vs ~1.8 s cold).
+- **Policy router** — classify complexity, send easy work to a cheap model,
+  keep the frontier model for the hard tail.
+- **Fallback** — if a provider errors, fail over instead of hard-failing.
+
+## Result
+
+- Blended cost: **-52%** vs always-frontier.
+- Cache-hit latency: **90 ms**.
+- Bonus: a single token + dollar ledger, so spend is finally attributable per
+  team.
+
+The eval gate is the part I'd add first next time — route changes are exactly
+the kind of thing that quietly regresses quality.

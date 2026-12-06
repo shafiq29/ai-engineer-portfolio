@@ -1,0 +1,30 @@
+---
+title: "Using MCP as the single tool contract for a multi-agent system"
+date: "2026-12-03"
+summary: "Copy-pasting tool definitions across agents is how you end up with three slightly-different versions of the same bug. MCP gives every agent one versioned surface."
+tags: ["agents", "mcp", "architecture"]
+---
+
+In my first multi-agent build, each agent carried its own copy of the tools. Fix
+a bug in the "search" tool and you'd fix it in three places — or forget one.
+
+## One server, many agents
+
+I moved every tool behind a **Model Context Protocol** server. Now the planner,
+the code agent, and the review agent all call the same endpoints, with:
+
+- One place for **auth** and rate limits.
+- One **schema** per tool (validated with Zod).
+- Versioning — agents pin a server version.
+
+```ts
+// every worker talks to the same MCP server
+const tools = await mcp.listTools();
+```
+
+## Why it matters
+
+Beyond DRY, it makes the system *observable*: every tool call flows through one
+server, so I emit a trace per step and can replay why a run failed. Task success
+on my 50-task benchmark went from **62% (single agent) to 87%**, and per-task
+cost dropped **38%** by routing sub-steps to a cheaper model.
